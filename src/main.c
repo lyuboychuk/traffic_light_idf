@@ -12,7 +12,7 @@
 
 static const char *TAG = "Traffic Light Started";
 
-enum Traffic_Light { DAY = 0, NIGHT = 1 } traffic_light = DAY;
+enum Traffic_Light { DAY = 1, NIGHT = 0 } traffic_light = DAY;
 enum Day_State { GREEN =LED_GREEN, YELLOW=LED_YELLOW, RED=LED_RED } day_state = GREEN;
 enum Day_Time { tGREEN = 3000, tYELLO = 1000, tRED = 1000, tNight = 1000 };
 static bool wasOn = false;
@@ -81,15 +81,17 @@ void app_main() {
         portENTER_CRITICAL_ISR(&mux);
         if (btn_triggered) {
             btn_triggered = false;     
-            if (traffic_light==DAY) traffic_light = NIGHT;
+            if (traffic_light==DAY) 
+                traffic_light = NIGHT;
             else {
                 traffic_light = DAY;
                 day_state = GREEN;
             }
         }
         portEXIT_CRITICAL_ISR(&mux); 
-        ESP_LOGI(TAG, "Is DAY %d",traffic_light);
+        
         if (traffic_light ==DAY) {
+            ESP_LOGI(TAG, "Is DAY ");
             switch(day_state) {
                 case GREEN:
                     gpio_set_level(LED_GREEN, 1);
@@ -114,6 +116,7 @@ void app_main() {
                     break;
             }
         } else {
+            ESP_LOGI(TAG, "Is NIGHT");
             if (wasOn) {
                 gpio_set_level(LED_GREEN, 0);
                 gpio_set_level(LED_YELLOW, 0);
